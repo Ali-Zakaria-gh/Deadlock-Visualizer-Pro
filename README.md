@@ -1,5 +1,7 @@
 # Deadlock Visualizer Pro
 
+**Live Demo:** [https://ali-zakaria-gh.github.io/Deadlock-Visualizer-Pro/](https://ali-zakaria-gh.github.io/Deadlock-Visualizer-Pro/)
+
 An interactive, browser-based **Operating Systems Deadlock Visualizer** built with pure HTML5, CSS3, and Vanilla JavaScript (SVG). It lets students and developers simulate processes, resource allocations, and circular waits in real time using a live **Resource Allocation Graph (RAG)**.
 
 ---
