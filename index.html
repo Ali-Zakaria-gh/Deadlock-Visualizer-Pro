@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deadlock Visualizer Pro - Chapter 7</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Left: Strategies -->
+        <aside class="sidebar-left">
+            <div class="brand">
+                <span class="icon">☰</span>
+                <span class="title">DEADLOCK VISUALIZER PRO</span>
+            </div>
+            
+            <div class="nav-icons">
+                <div class="nav-item active"><i class="icon-home"></i></div>
+                <div class="nav-item"><i class="icon-grid"></i></div>
+                <div class="nav-item"><i class="icon-flow"></i></div>
+                <div class="nav-item"><i class="icon-stats"></i></div>
+            </div>
+
+            <div class="strategy-section">
+                <h3>K.P.A.R. STRATEGIES</h3>
+                
+                <div class="strategy-card" id="strategy-detection">
+                    <div class="card-header">
+                        <span class="label">DETECTION</span>
+                        <span class="label-ar">اكتشاف</span>
+                    </div>
+                    <div class="card-body">
+                        <p>Scan RAG for circular wait cycles.</p>
+                        <button class="btn-action" onclick="app.runDetection()">Run Detection</button>
+                    </div>
+                </div>
+
+                <div class="strategy-card" id="strategy-prevention">
+                    <div class="card-header">
+                        <span class="label">PREVENTION</span>
+                        <span class="label-ar">منع</span>
+                    </div>
+                    <div class="card-body">
+                        <ul class="prevention-list">
+                            <li>1. No Hold and Wait</li>
+                            <li>2. No Preemption</li>
+                            <li>3. Circular Wait Prevention</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="strategy-card" id="strategy-avoidance">
+                    <div class="card-header">
+                        <span class="label">AVOIDANCE</span>
+                        <span class="label-ar">تجنب</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="bankers-table-mini" id="bankers-status">
+                            <!-- Populated via JS -->
+                            <p>Banker's Algorithm active</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="strategy-card" id="strategy-recovery">
+                    <div class="card-header">
+                        <span class="label">RECOVERY</span>
+                        <span class="label-ar">تعافي</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="recovery-btns">
+                            <button class="btn-outline" onclick="app.manualRecovery()">Manual Recovery</button>
+                            <button class="btn-outline" onclick="app.autoRecovery()">Auto Recover</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="main-header">
+                <div class="system-stats">
+                    <div class="stat-item">
+                        <label>Available Resources</label>
+                        <div class="res-badges" id="available-resources">
+                            <!-- <span class="badge res-r1">R1 <span>0</span></span> -->
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <label>Process Queue</label>
+                        <div class="proc-badges" id="process-queue">
+                            <!-- <span class="badge proc">P1</span> -->
+                        </div>
+                    </div>
+                </div>
+                <div class="timer">
+                    <span class="time-icon">🕒</span>
+                    <span id="app-timer">00:00:00</span>
+                </div>
+            </header>
+
+            <div class="viz-container" id="viz-container">
+                <div class="deadlock-alert" id="deadlock-alert" style="display: none;">
+                    <div class="alert-content">
+                        <span class="alert-title">DEADLOCK</span>
+                        <span class="alert-desc" id="deadlock-desc">Cycle Detected (P1, P2)</span>
+                    </div>
+                </div>
+                <svg id="rag-svg" viewBox="0 0 800 500"></svg>
+            </div>
+
+            <footer class="event-log-container">
+                <div class="log-header">
+                    <span>EVENT LOG</span>
+                    <button class="btn-clear" onclick="app.clearLogs()">Clear</button>
+                </div>
+                <div class="log-entries" id="event-log">
+                    <div class="log-entry info">[INFO] System initialized. Ready for simulation.</div>
+                </div>
+            </footer>
+        </main>
+
+        <!-- Sidebar Right: Control Panel -->
+        <aside class="sidebar-right">
+            <h3>CONTROL PANEL</h3>
+            
+            <div class="control-group">
+                <button class="btn-control" onclick="app.openAddProcess()">
+                    <span class="icon">+</span> ADD PROCESS
+                </button>
+                <button class="btn-control" onclick="app.openRequestResource()">
+                    <span class="icon">⇗</span> REQUEST RESOURCE
+                </button>
+                <button class="btn-control" onclick="app.openReleaseResource()">
+                    <span class="icon">⇘</span> RELEASE RESOURCE
+                </button>
+                <button class="btn-control primary" onclick="app.runAllAlgorithms()">
+                    <span class="icon">▶</span> RUN ALGORITHM
+                </button>
+            </div>
+
+            <div class="system-state-card">
+                <div class="card-header">
+                    <span class="label">SYSTEM STATE</span>
+                    <span class="label-ar">حالة النظام</span>
+                </div>
+                <div class="state-content">
+                    <div class="state-item">
+                        <label>Status:</label>
+                        <span id="system-status" class="status-safe">Safe</span>
+                    </div>
+                    <div class="state-item">
+                        <label>Involved:</label>
+                        <span id="involved-processes">-</span>
+                    </div>
+                    <div class="state-item">
+                        <label>Action:</label>
+                        <span id="recommended-action">None</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-overlay" class="modal-overlay" style="display: none;">
+        <div class="modal">
+            <h2 id="modal-title">Add Process</h2>
+            <div id="modal-content"></div>
+            <div class="modal-footer">
+                <button class="btn-outline" onclick="app.closeModal()">Cancel</button>
+                <button class="btn-action" id="modal-submit">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="logic.js"></script>
+    <script src="visualizer.js"></script>
+    <script>
+        // Entry point
+        window.onload = () => {
+            window.app = new DeadlockApp();
+        };
+    </script>
+</body>
+</html>
